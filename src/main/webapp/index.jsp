@@ -2,6 +2,7 @@
 <html>
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>StreamFlix IA</title>
 
 <style>
@@ -57,6 +58,18 @@ button {
 
 button:hover {
 	background: #b20710;
+}
+
+@media (max-width: 520px) {
+	.card {
+		box-sizing: border-box;
+		width: calc(100% - 32px);
+		padding: 28px 24px;
+	}
+
+	select {
+		font-size: 16px;
+	}
 }
 </style>
 

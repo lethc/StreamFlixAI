@@ -11,6 +11,7 @@
 <html>
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Recomendación</title>
 
 <style>
@@ -207,6 +208,60 @@ pre {
 .poster-container {
 	margin-top: 20px;
 }
+
+.aviso {
+	color: #ddd;
+	font-size: 18px;
+	line-height: 1.6;
+	margin: 0;
+}
+
+/* ---------------------------
+   PANTALLAS PEQUEÑAS
+---------------------------- */
+@media (max-width: 900px) {
+	body {
+		box-sizing: border-box;
+		padding: 16px;
+	}
+
+	.card {
+		box-sizing: border-box;
+		width: 100%;
+		padding: 24px;
+	}
+
+	.header {
+		gap: 16px;
+	}
+
+	h1 {
+		font-size: 24px;
+	}
+
+	.contenido {
+		flex-direction: column;
+		align-items: stretch;
+		gap: 10px;
+		margin-top: 0;
+	}
+
+	.poster-container {
+		margin-top: 0;
+	}
+
+	.poster {
+		display: block;
+		width: 100%;
+		max-width: 300px;
+		margin: 0 auto;
+	}
+
+	.info h2 {
+		font-size: 30px;
+		overflow-wrap: anywhere;
+	}
+}
 </style>
 
 </head>
@@ -238,6 +293,34 @@ pre {
 			Instances data = source.getDataSet();
 
 			data.setClassIndex(data.numAttributes() - 1);
+
+			/* =====================================
+			   VALIDACIÓN DE LOS DATOS RECIBIDOS
+			===================================== */
+
+			boolean datosValidos = genero != null && edad != null && frecuencia != null
+					&& data.attribute("genero").indexOfValue(genero) >= 0
+					&& data.attribute("edad").indexOfValue(edad) >= 0
+					&& data.attribute("frecuencia").indexOfValue(frecuencia) >= 0;
+
+			if (!datosValidos) {
+
+				response.setStatus(400);
+		%>
+
+		<div class="header">
+
+			<h1>Faltan datos para recomendar</h1>
+
+			<a class="volver" href="index.jsp"> Volver </a>
+
+		</div>
+
+		<p class="aviso">Elige el género, la edad y la frecuencia en el
+			formulario para recibir una película.</p>
+
+		<%
+			} else {
 
 			/* =====================================
 			   ENTRENAMIENTO DEL MODELO J48
@@ -447,6 +530,7 @@ pre {
 		</details>
 
 		<%
+			}
 		} catch (Exception e) {
 		%>
 
