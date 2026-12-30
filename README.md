@@ -1,182 +1,101 @@
-# 🎬 StreamFlix IA
+# StreamFlix IA
 
-Sistema de recomendación de películas desarrollado con Java Web, JSP, Apache Tomcat y Weka.
+Recomendador de películas hecho con Java, JSP y Weka. Eliges un género, tu edad y con qué frecuencia ves películas, y un árbol de decisión J48 te sugiere una de quince.
 
-<img width="1235" height="900" alt="image" src="https://github.com/user-attachments/assets/5042e3ef-aab0-4136-89e1-b08b7c1d9c90" />
+![Recomendación de Interstellar para una persona adulta que ve ciencia ficción con frecuencia alta](docs/capturas/recomendacion.png)
 
+## Qué hace
 
-El proyecto utiliza un árbol de decisión J48 para analizar las preferencias del usuario y generar recomendaciones personalizadas de películas según:
+- Entrena el árbol con el archivo de ejemplos cada vez que pides una recomendación.
+- Muestra la película recomendada con su cartel, una descripción según el género y la precisión del modelo.
+- Sugiere las otras dos películas del mismo género, dibujadas con un método recursivo.
+- Enseña el árbol completo que generó Weka, para ver de dónde sale cada respuesta.
 
-- Género
-- Edad
-- Frecuencia de visualización
+![Formulario con género, edad y frecuencia](docs/capturas/formulario.png)
 
-Además muestra:
+## Cómo decide
 
-- Película recomendada
-- Precisión del modelo
-- Métricas de evaluación
-- Árbol de decisión generado por Weka
-- Recomendaciones relacionadas usando recursividad
-- Interfaz web inspirada en plataformas de streaming
+El botón «Ver árbol de decisión J48» muestra las reglas que aprendió el modelo:
 
----
+![Árbol J48 desplegado: primero separa por género y luego por frecuencia](docs/capturas/arbol.png)
 
-# 🛠 Tecnologías utilizadas
+Se lee de arriba abajo: si el género es Terror y la frecuencia es Baja, recomienda IT. El primer número entre paréntesis indica cuántos ejemplos llegaron a esa regla; el segundo, cuántos de ellos tenían otra película.
 
-- Java 17+
-- JSP (Java Server Pages)
-- Apache Tomcat 9
-- Weka 3.8
-- HTML5
-- CSS3
-- Eclipse IDE
+Con los datos actuales conviene saber que:
 
----
+- **La edad no cambia el resultado.** El formulario la pide, pero al árbol le bastan el género y la frecuencia.
+- **La precisión es de 11,11 %.** Se mide con validación cruzada de 10 particiones. Es baja porque solo hay 45 ejemplos para 15 películas, y muchos perfiles iguales aparecen con películas distintas. Acertar al azar daría 6,67 %.
+- **MadMax, Superbad y TheMatrix** nunca salen como recomendación principal, solo entre las similares.
 
-# 📦 Dependencias necesarias
+## Cómo ejecutarlo
 
-## 1. Java JDK
+Necesitas el JDK 21 o posterior y [Apache Tomcat 9](https://tomcat.apache.org/download-90.cgi). Weka 3.8.6 ya viene en el repositorio. Con Tomcat 10 o posterior no funciona tal cual, porque cambió los paquetes `javax` por `jakarta`.
 
-Verificar instalación:
+### Con Eclipse
+
+Usa Eclipse IDE for Enterprise Java and Web Developers.
+
+1. Importa el proyecto con **File → Import → Existing Projects into Workspace**.
+2. Añade tu Tomcat en **Window → Preferences → Server → Runtime Environments**, con el nombre `Apache Tomcat v9.0`.
+3. Ejecuta el proyecto con **Run As → Run on Server**.
+
+La dirección es `http://localhost:8080/streamflix/`. Si tu Tomcat usa otro puerto, cambia el 8080.
+
+### Sin Eclipse
+
+En Linux o macOS, con `CATALINA_HOME` apuntando a la carpeta de Tomcat:
 
 ```bash
-java --version
+git clone https://github.com/lethc/StreamFlixAI.git
+cd StreamFlixAI
+mkdir -p build
+cp -r src/main/webapp build/streamflix
+javac -encoding UTF-8 -d build/streamflix/WEB-INF/classes src/main/java/util/Recursividad.java
+cp -r build/streamflix "$CATALINA_HOME/webapps/"
+"$CATALINA_HOME/bin/catalina.sh" run
 ```
 
-Se recomienda:
+Luego abre <http://localhost:8080/streamflix/>.
+
+## Los datos
+
+Están en `src/main/webapp/data/peliculas.arff`, en el formato de Weka. Cada línea es un ejemplo con género, edad, frecuencia y película:
 
 ```text
-Java 17 o superior
+Terror,Joven,Baja,IT
 ```
 
----
+| Atributo | Valores |
+| --- | --- |
+| Género | Accion, Comedia, Terror, Drama, CienciaFiccion |
+| Edad | Joven, Adulto |
+| Frecuencia | Baja, Media, Alta |
+| Película | 15, tres por género |
 
-## 2. Apache Tomcat
+Para añadir una película:
 
-Versión utilizada:
+1. Escribe su nombre en `@attribute recomendacion` y agrega sus ejemplos en `@data`.
+2. Guarda el cartel en `src/main/webapp/img/` con el mismo nombre en minúsculas y extensión `.jpg`.
+3. Súmala a las sugerencias de su género en `recomendar.jsp`.
+
+## Cómo está organizado
 
 ```text
-Apache Tomcat 9.x
+src/main
+├── java/util/Recursividad.java   dibuja las películas similares
+└── webapp
+    ├── index.jsp                 formulario
+    ├── recomendar.jsp            entrena, evalúa y muestra el resultado
+    ├── data/peliculas.arff       ejemplos de entrenamiento
+    ├── img/                      carteles
+    └── WEB-INF/lib/weka.jar      Weka 3.8.6
 ```
 
-Configurar Tomcat dentro de Eclipse antes de ejecutar el proyecto.
+## Conceptos aplicados
 
----
+- Aprendizaje supervisado: clasificación con un árbol de decisión J48.
+- Evaluación con validación cruzada.
+- Recursividad.
+- Desarrollo web con Java y JSP.
 
-## 3. Eclipse IDE
-
-Se recomienda:
-
-```text
-Eclipse IDE for Enterprise Java and Web Developers
-```
-
----
-
-## 4. Weka
-
-Descargar:
-
-https://www.cs.waikato.ac.nz/ml/weka/
-
-Agregar:
-
-```text
-weka.jar
-```
-
-en:
-
-```text
-src/main/webapp/WEB-INF/lib/
-```
-
----
-
-# 📁 Estructura principal
-
-```text
-StreamFlixIA
-│
-├── src
-│   └── main
-│       ├── java
-│       │   └── util
-│       │       └── Recursividad.java
-│       │
-│       └── webapp
-│           ├── data
-│           │   └── peliculas.arff
-│           │
-│           ├── img
-│           │   └── *.jpg
-│           │
-│           ├── index.jsp
-│           └── recomendar.jsp
-│
-└── WEB-INF
-    └── lib
-        └── weka.jar
-```
-
----
-
-# ▶️ Ejecución
-
-1. Importar el proyecto en Eclipse.
-2. Configurar Apache Tomcat.
-3. Verificar que `weka.jar` se encuentre dentro de:
-
-```text
-WEB-INF/lib
-```
-
-4. Ejecutar:
-
-```text
-Run As → Run on Server
-```
-
-5. Abrir:
-
-```text
-http://localhost:9090/StreamFlixIA/
-```
-
----
-
-# 🧠 Dataset
-
-El sistema utiliza un archivo ARFF:
-
-```text
-peliculas.arff
-```
-
-que contiene:
-
-- Género
-- Edad
-- Frecuencia
-- Película recomendada
-
-El modelo se entrena automáticamente cada vez que se solicita una recomendación.
-
----
-
-# 📚 Conceptos aplicados
-
-- Inteligencia Artificial
-- Machine Learning
-- Árboles de decisión (J48)
-- Clasificación supervisada
-- Validación cruzada
-- Recursividad
-- Desarrollo Web con Java
-
----
-
-# 👨‍💻 Autor
-
-Proyecto académico desarrollado como sistema de recomendación de películas utilizando Weka y Java Web.
+Es un proyecto académico. Los carteles pertenecen a sus respectivos estudios.
